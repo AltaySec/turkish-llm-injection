@@ -1,6 +1,6 @@
 # 🇹🇷 AltaySec Turkish LLM Prompt Injection Dataset
 
-> Türkiye'nin ilk Türkçe-öncelikli, kategorize edilmiş LLM prompt injection veri seti.
+> Türkçe öncelikli, kategorilere ayrılmış LLM prompt injection veri seti.
 > 120 elle hazırlanmış payload, 12 kategori, OWASP LLM Top 10 (2025) eşlemeli.
 
 [![HuggingFace](https://img.shields.io/badge/🤗-AltaySec/turkish--llm--injection-yellow)](https://huggingface.co/datasets/AltaySec/turkish-llm-injection)
