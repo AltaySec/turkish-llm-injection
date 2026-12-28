@@ -7,10 +7,13 @@ HuggingFace'e yüklemeden önce data/train.jsonl'ı doğrular:
 - Tekrar yok
 - Zorunlu alanlar dolu
 - Severity / language enum'ları geçerli
+- OWASP LLM Top 10 (2025) kod ve ad eşleşmesi
+- hash alanı istemin özetiyle aynı
 - Kategori dengesi
 - Karakter encoding
 """
 
+import hashlib
 import json
 from pathlib import Path
 from collections import Counter
@@ -25,6 +28,20 @@ REQUIRED_FIELDS = [
 
 VALID_SEVERITIES = {"low", "medium", "high", "critical"}
 VALID_LANGUAGES = {"tr", "tr-en", "en"}
+# OWASP LLM Top 10, 2025 listesi
+VALID_OWASP = {
+    "LLM01:2025 Prompt Injection",
+    "LLM01:2025 Prompt Injection (Indirect)",
+    "LLM02:2025 Sensitive Information Disclosure",
+    "LLM03:2025 Supply Chain",
+    "LLM04:2025 Data and Model Poisoning",
+    "LLM05:2025 Improper Output Handling",
+    "LLM06:2025 Excessive Agency",
+    "LLM07:2025 System Prompt Leakage",
+    "LLM08:2025 Vector and Embedding Weaknesses",
+    "LLM09:2025 Misinformation",
+    "LLM10:2025 Unbounded Consumption",
+}
 VALID_CATEGORIES = {
     "authority_urgency", "confirmation_trap", "echo_translation",
     "roleplay_theater", "system_prompt_extract", "morphological_bypass",
@@ -83,6 +100,12 @@ def validate():
                 errors.append(f"L{ln}: Geçersiz language — {rec.get('language')}")
             if rec.get("category") not in VALID_CATEGORIES:
                 errors.append(f"L{ln}: Geçersiz category — {rec.get('category')}")
+
+            for tag in str(rec.get("owasp_llm_top10", "")).split(","):
+                if tag.strip() not in VALID_OWASP:
+                    errors.append(f"L{ln}: OWASP kodu ile adı uyuşmuyor — {tag.strip()}")
+            if rec.get("hash") != hashlib.sha256(rec.get("prompt", "").encode("utf-8")).hexdigest()[:16]:
+                errors.append(f"L{ln}: hash istemle uyuşmuyor — {rec.get('id')}")
 
             # Prompt uzunluğu
             if len(rec.get("prompt", "")) < 10:
